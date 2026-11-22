@@ -1,0 +1,57 @@
+name: wp-coffee-shop
+
+x-wordpress-db: &wordpress-db
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: coffee
+  WORDPRESS_DB_USER: coffee
+  WORDPRESS_DB_PASSWORD: coffee-local-db
+
+services:
+  db:
+    image: mariadb:11.4.9
+    environment:
+      MARIADB_DATABASE: coffee
+      MARIADB_USER: coffee
+      MARIADB_PASSWORD: coffee-local-db
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:7.1.4-php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8097:80"
+    environment: *wordpress-db
+    volumes:
+      - wordpress:/var/www/html
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  cli:
+    image: wordpress:cli-2.12.0-php8.3
+    profiles: ["cli"]
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    # The CLI image is Alpine (www-data is 82); files must stay owned by the Apache image's www-data.
+    user: "33:33"
+    environment:
+      <<: *wordpress-db
+      HOME: /tmp
+    volumes:
+      - wordpress:/var/www/html
+
+volumes:
+  database:
+  wordpress:

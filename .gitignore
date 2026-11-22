@@ -1,0 +1,25 @@
+# IDEs and editors
+.idea/
+.vscode/
+.fleet/
+.zed/
+.vs/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local agent settings
+.claude/settings.local.json
+
+# Local environment
+.env
+.env.*
+!.env.example
