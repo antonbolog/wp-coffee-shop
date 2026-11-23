@@ -31,7 +31,7 @@ services:
       - "127.0.0.1:8097:80"
     environment: *wordpress-db
     volumes:
-      - wordpress:/var/www/html
+      - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
       interval: 3s
@@ -50,8 +50,7 @@ services:
       <<: *wordpress-db
       HOME: /tmp
     volumes:
-      - wordpress:/var/www/html
+      - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
 
 volumes:
   database:
-  wordpress:

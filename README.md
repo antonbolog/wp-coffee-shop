@@ -31,7 +31,9 @@ The demo credentials and addresses are for local use only.
 | `make up` | Starts the store, or resumes it after `make stop`, and waits until it is healthy. |
 | `make stop` | Stops the containers. |
 
-WordPress and MariaDB data live in named Docker volumes, and every `make` target keeps them.
+WordPress files (core, plugins, uploads) live in `./wordpress`, which Git ignores.
+The MariaDB data lives in a named Docker volume.
+Every `make` target keeps both.
 Settings, products, and orders survive `make stop` and `make up`.
 
 ## Configure the store in the admin
