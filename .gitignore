@@ -18,6 +18,7 @@ Thumbs.db
 
 # Local agent settings
 .claude/settings.local.json
+/.playwright-mcp/
 
 # Local environment
 .env
