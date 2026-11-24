@@ -7,7 +7,8 @@ The store sells three coffees and accepts cash on delivery.
 Delivery within Ukraine costs 80 ₴ when the merchandise subtotal is below 1 000 ₴ and is free at 1 000 ₴ and above.
 Pickup at Coffee Shop Kyiv is free at every subtotal.
 [Shipping and payment setup](docs/shipping-setup.md) has the admin steps, and [Checkout validation](docs/checkout-validation.md) has the guest checkout checks.
-Dispatch estimates and delivery time slots are separate tasks.
+Product pages show a dispatch estimate below the price, from the [Dispatch Estimate plugin](#dispatch-estimate-plugin).
+Delivery time slots are a separate task.
 
 ## First run
 
@@ -90,6 +91,39 @@ Create the variable product:
 7. Select **Save changes** under the variations, then **Publish**.
 
 The [shop](http://localhost:8097/shop/) now lists three products, with House Espresso Blend priced from 320 ₴ to 1 050 ₴.
+
+### Dispatch estimate plugin
+
+The plugin source lives in `plugins/dispatch-estimate`.
+It adds an optional **Dispatch estimate** field to **Product data > General** and shows the text directly below the main price on the product page.
+Product grids, related products, and other product collections do not show it.
+
+`compose.yaml` mounts `./plugins/dispatch-estimate` read-only at `wp-content/plugins/dispatch-estimate` in the `wordpress` and `cli` services, so the storefront and WP-CLI use the files from Git.
+Run `make up` to start the store with the mount.
+Edits to the source file take effect on the next page load, without reinstalling the plugin.
+
+Activate the plugin once in the admin:
+
+1. Open **Plugins > Installed Plugins**.
+2. Find **Dispatch Estimate** and select **Activate**.
+
+The activation is stored in the database, so it survives `make stop` and `make up`.
+Because the mount is read-only, WordPress cannot update or delete the plugin from the admin.
+
+Set the estimates:
+
+1. Open each product in **Products**, select the **General** tab in **Product data**, fill in **Dispatch estimate**, and select **Update**.
+
+   | Product | Dispatch estimate |
+   | --- | --- |
+   | Colombia Huila | `Ships in 1–2 business days` |
+   | House Espresso Blend | `Ships in 3–5 business days` |
+
+2. Leave Ethiopia Sidamo empty.
+
+House Espresso Blend stores one estimate on the parent product, so both weights show it.
+Clearing the field removes the estimate, and the product page then shows no message.
+HTML tags in the field are stripped on save.
 
 ## Check the checkout
 
