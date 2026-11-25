@@ -8,7 +8,7 @@ Delivery within Ukraine costs 80 ₴ when the merchandise subtotal is below 1 00
 Pickup at Coffee Shop Kyiv is free at every subtotal.
 [Shipping and payment setup](docs/shipping-setup.md) has the admin steps, and [Checkout validation](docs/checkout-validation.md) has the guest checkout checks.
 Product pages show a dispatch estimate below the price, from the [Dispatch Estimate plugin](#dispatch-estimate-plugin).
-Delivery time slots are a separate task.
+Checkout offers an optional preferred delivery time for shipped orders, from the [Preferred Delivery Time plugin](#preferred-delivery-time-plugin).
 
 ## First run
 
@@ -124,6 +124,28 @@ Set the estimates:
 House Espresso Blend stores one estimate on the parent product, so both weights show it.
 Clearing the field removes the estimate, and the product page then shows no message.
 HTML tags in the field are stripped on save.
+
+### Preferred delivery time plugin
+
+The plugin source lives in `plugins/preferred-delivery-time`.
+It registers an optional **Preferred delivery time** select in the Checkout block with the WooCommerce Additional Checkout Fields API.
+The options are **10:00–14:00** and **14:00–18:00**.
+The field shows when **Ship** is selected, for both Flat rate and Free shipping, and hides when **Local pickup** is selected.
+
+`compose.yaml` mounts `./plugins/preferred-delivery-time` read-only at `wp-content/plugins/preferred-delivery-time` in the `wordpress` and `cli` services, the same way as the dispatch estimate plugin.
+Run `make up` to start the store with the mount.
+
+Activate the plugin once in the admin:
+
+1. Open **Plugins > Installed Plugins**.
+2. Find **Preferred Delivery Time** and select **Activate**.
+
+The field needs no settings.
+WooCommerce stores the chosen window on the order and shows it as **Preferred delivery time** in the **Shipping** column of the order in **WooCommerce > Orders**.
+An order placed without a window shows nothing there.
+
+WooCommerce 11.2.2 hides the field in the browser for Local pickup but still saves a window chosen before the switch.
+The plugin removes the window from pickup orders when the order is placed, so a pickup order never stores a delivery preference.
 
 ## Check the checkout
 
