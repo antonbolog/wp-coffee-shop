@@ -36,6 +36,7 @@ services:
       - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
       - ./plugins/dispatch-estimate:/var/www/html/wp-content/plugins/dispatch-estimate:ro
       - ./plugins/preferred-delivery-time:/var/www/html/wp-content/plugins/preferred-delivery-time:ro
+      - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
       interval: 3s
@@ -57,6 +58,7 @@ services:
       - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
       - ./plugins/dispatch-estimate:/var/www/html/wp-content/plugins/dispatch-estimate:ro
       - ./plugins/preferred-delivery-time:/var/www/html/wp-content/plugins/preferred-delivery-time:ro
+      - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
 
 volumes:
   database:
