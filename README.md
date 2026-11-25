@@ -10,6 +10,7 @@ Pickup at Coffee Shop Kyiv is free at every subtotal.
 Product pages show a dispatch estimate below the price, from the [Dispatch Estimate plugin](#dispatch-estimate-plugin).
 Checkout offers an optional preferred delivery time for shipped orders, from the [Preferred Delivery Time plugin](#preferred-delivery-time-plugin).
 Product pages use the [Coffee Shop theme](#coffee-shop-theme), a Twenty Twenty-Five child theme.
+Processing orders are sent to a local warehouse mock by the [Warehouse Export plugin](#warehouse-export-plugin).
 
 ## First run
 
@@ -20,13 +21,13 @@ From the repository root of a fresh clone, run:
 make setup
 ```
 
-This starts WordPress and MariaDB, installs WordPress, and installs and activates WooCommerce 11.2.2 with WP-CLI.
+This starts WordPress, MariaDB, the warehouse mock, and the export scheduler, installs WordPress, and installs and activates WooCommerce 11.2.2 with WP-CLI.
 Running it again on an installed store changes nothing.
 
 Open the [WordPress admin](http://localhost:8097/wp-admin/) and sign in as `coffee-admin` with password `coffee-local-admin`.
 Then complete [Configure the store in the admin](#configure-the-store-in-the-admin) once.
 
-The web server listens on `127.0.0.1:8097`, and the database has no published port.
+The web server listens on `127.0.0.1:8097`, and the warehouse mock on `127.0.0.1:8098`.
 The demo credentials and addresses are for local use only.
 
 ## Daily work
@@ -37,7 +38,7 @@ The demo credentials and addresses are for local use only.
 | `make stop` | Stops the containers. |
 
 WordPress files (core, plugins, uploads) live in `./wordpress`, which Git ignores.
-The MariaDB data lives in a named Docker volume.
+The MariaDB data and the warehouse receipts live in named Docker volumes.
 Every `make` target keeps both.
 Settings, products, and orders survive `make stop` and `make up`.
 
@@ -170,6 +171,30 @@ Twenty Twenty-Five must stay installed, because the child theme loads its templa
 To return to the previous look, activate **Twenty Twenty-Five** again.
 Customizations made in the Site Editor belong to the active theme, so changes saved for Twenty Twenty-Five do not carry over to Coffee Shop.
 
+### Warehouse export plugin
+
+The plugin source lives in `plugins/warehouse-export`.
+It queues an export when an order enters **Processing** and sends the order reference, SKUs, quantities, and fulfilment method to the warehouse API in the background.
+The order screen shows the export status and the warehouse order ID.
+[Warehouse export](docs/warehouse-export.md) describes the retries, the mock API, and the checks.
+
+`compose.yaml` mounts `./plugins/warehouse-export` read-only at `wp-content/plugins/warehouse-export` in the `wordpress`, `scheduler`, and `cli` services, the same way as the other plugins.
+It also runs two services for the export:
+
+- `warehouse`, the mock API from `warehouse-mock/index.php`, at `http://warehouse:8080` inside Docker and `http://127.0.0.1:8098` on the host.
+- `scheduler`, which runs due export jobs every 15 seconds, because WP-Cron cannot reach the site from inside the container.
+
+Run `make up` to start the store with both services.
+
+Activate the plugin once in the admin:
+
+1. Open **Plugins > Installed Plugins**.
+2. Find **Warehouse Export** and select **Activate**.
+
+The plugin needs no settings.
+Orders that were already in Processing before activation are not exported.
+
 ## Check the checkout
 
 After any change to shipping, payments, or checkout, run the guest checks in [Checkout validation](docs/checkout-validation.md).
+After any change to the warehouse export, also run the checks in [Warehouse export](docs/warehouse-export.md#check-the-export).

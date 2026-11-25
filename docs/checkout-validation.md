@@ -75,5 +75,7 @@ Every order has **Payment via Cash on delivery** and the customer **Guest**.
 | Shipping line | Free shipping, 0 ₴ | Flat rate, 80 ₴ | Local pickup (Coffee Shop Kyiv), 0 ₴ |
 | Order total | 1 000 ₴ | 1 060 ₴ | 980 ₴ |
 | Preferred delivery time in the **Shipping** column | Not shown | 14:00–18:00 | Not shown |
+| **Warehouse export** | Exported, with a warehouse order ID | Exported, with a warehouse order ID | Exported, with a warehouse order ID |
 
-Record the order numbers and the actual shipping line, payment method, total, and preferred delivery time in the Jira ticket.
+The warehouse export runs in the background, so an order can show **Queued** for up to about 15 seconds after checkout.
+Record the order numbers and the actual shipping line, payment method, total, preferred delivery time, and warehouse order ID in the Jira ticket.

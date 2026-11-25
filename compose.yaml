@@ -6,6 +6,13 @@ x-wordpress-db: &wordpress-db
   WORDPRESS_DB_USER: coffee
   WORDPRESS_DB_PASSWORD: coffee-local-db
 
+x-wordpress-volumes: &wordpress-volumes
+  - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
+  - ./plugins/dispatch-estimate:/var/www/html/wp-content/plugins/dispatch-estimate:ro
+  - ./plugins/preferred-delivery-time:/var/www/html/wp-content/plugins/preferred-delivery-time:ro
+  - ./plugins/warehouse-export:/var/www/html/wp-content/plugins/warehouse-export:ro
+  - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
+
 services:
   db:
     image: mariadb:11.4.9
@@ -32,13 +39,37 @@ services:
     ports:
       - "127.0.0.1:8097:80"
     environment: *wordpress-db
-    volumes:
-      - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
-      - ./plugins/dispatch-estimate:/var/www/html/wp-content/plugins/dispatch-estimate:ro
-      - ./plugins/preferred-delivery-time:/var/www/html/wp-content/plugins/preferred-delivery-time:ro
-      - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
+    volumes: *wordpress-volumes
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # WP-Cron cannot reach the site URL from inside the container, so this runs the warehouse export queue instead.
+  scheduler:
+    image: wordpress:cli-2.12.0-php8.3
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    user: "33:33"
+    environment:
+      <<: *wordpress-db
+      HOME: /tmp
+    volumes: *wordpress-volumes
+    command: ["sh", "-c", "while :; do wp action-scheduler run --hooks=warehouse_export_send_order --quiet; sleep 15; done"]
+
+  # Reuses the pinned WordPress image only for its PHP runtime with SQLite.
+  warehouse:
+    image: wordpress:7.1.4-php8.3-apache
+    command: ["php", "-S", "0.0.0.0:8080", "/srv/warehouse-mock/index.php"]
+    ports:
+      - "127.0.0.1:8098:8080"
+    volumes:
+      - ./warehouse-mock:/srv/warehouse-mock:ro
+      - warehouse:/data
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8080) ? 0 : 1);"]
       interval: 3s
       timeout: 3s
       retries: 30
@@ -54,11 +85,8 @@ services:
     environment:
       <<: *wordpress-db
       HOME: /tmp
-    volumes:
-      - ${WORDPRESS_DIR:-./wordpress}:/var/www/html
-      - ./plugins/dispatch-estimate:/var/www/html/wp-content/plugins/dispatch-estimate:ro
-      - ./plugins/preferred-delivery-time:/var/www/html/wp-content/plugins/preferred-delivery-time:ro
-      - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
+    volumes: *wordpress-volumes
 
 volumes:
   database:
+  warehouse:
