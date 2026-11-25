@@ -1,6 +1,6 @@
 # Checkout validation
 
-These guest checkout checks confirm the Ukraine shipping rule.
+These guest checkout checks confirm the Ukraine shipping rule and the preferred delivery time.
 Configure the store first with the [README admin steps](../README.md#configure-the-store-in-the-admin) and [Shipping and payment setup](shipping-setup.md).
 
 ## Demo customer
@@ -30,10 +30,12 @@ Select **Kyiv** in the **State / County** field.
    - Cart A: **Flat rate** costs **80 ₴**, and **Free shipping** is not offered.
    - Carts B and C: **Free shipping** is the only option, and **Flat rate** is hidden.
 6. Check that **Cash on delivery** is available and that the total matches **Total with delivery**.
-7. Under **Delivery**, select **Local pickup**, and check that **Coffee Shop Kyiv** is selectable and marked **FREE**.
-8. Check that **Cash on delivery** is available and that the total matches **Total with pickup**.
+7. Check that **Preferred delivery time (optional)** is shown with the options **10:00–14:00** and **14:00–18:00**.
+8. Under **Delivery**, select **Local pickup**, and check that **Coffee Shop Kyiv** is selectable and marked **FREE**.
+9. Check that **Preferred delivery time** is no longer shown.
+10. Check that **Cash on delivery** is available and that the total matches **Total with pickup**.
 
-Place an order only for cart B.
+Place the three orders below: cart B, then cart A twice.
 
 ## Place the 1 000 ₴ order
 
@@ -42,18 +44,36 @@ Place an order only for cart B.
 3. Check that **Subtotal** in **Order summary** is **1 000 ₴**.
 4. Under **Delivery**, keep **Ship** selected and fill in the demo contact and address.
 5. Check that **Free shipping** is selected, **Cash on delivery** is selected, and the total is **1 000 ₴**.
-6. Select **Place Order** and save the order number.
+6. Leave **Preferred delivery time** blank.
+7. Select **Place Order** and save the order number.
+
+## Place a delivery order with a preferred time
+
+1. In a new private window, add the cart A items and open the [checkout](http://localhost:8097/checkout/).
+2. Under **Delivery**, keep **Ship** selected and fill in the demo contact and address.
+3. Check that **Flat rate** is selected at **80 ₴**, **Cash on delivery** is selected, and the total is **1 060 ₴**.
+4. Set **Preferred delivery time** to **14:00–18:00**.
+5. Select **Place Order** and save the order number.
+   The confirmation page lists **Preferred delivery time** as **14:00–18:00**.
+
+## Place a pickup order after choosing a time
+
+1. In a new private window, add the cart A items and open the [checkout](http://localhost:8097/checkout/).
+2. Under **Delivery**, keep **Ship** selected, fill in the demo contact and address, and set **Preferred delivery time** to **10:00–14:00**.
+3. Select **Local pickup** and check that **Preferred delivery time** is no longer shown.
+4. Check that **Coffee Shop Kyiv** is selected, **Cash on delivery** is selected, and the total is **980 ₴**.
+5. Select **Place Order** and save the order number.
 
 ## Verify the order in the admin
 
-Open the [WooCommerce order list](http://localhost:8097/wp-admin/admin.php?page=wc-orders) and open the order.
+Open the [WooCommerce order list](http://localhost:8097/wp-admin/admin.php?page=wc-orders) and open each order.
+Every order has **Payment via Cash on delivery** and the customer **Guest**.
 
-| Check | Expected |
-| --- | --- |
-| Items | House Espresso Blend - 250 g × 1 (SKU `house-espresso-250`), Colombia Huila × 2 (SKU `colombia-huila-250`) |
-| Shipping line | Free shipping, 0 ₴ |
-| Payment | Payment via Cash on delivery |
-| Order total | 1 000 ₴ |
-| Customer | Guest |
+| Check | Cart B, blank time | Cart A, 14:00–18:00 | Cart A, pickup |
+| --- | --- | --- | --- |
+| Items | House Espresso Blend - 250 g × 1, Colombia Huila × 2 | House Espresso Blend - 250 g × 2, Colombia Huila × 1 | House Espresso Blend - 250 g × 2, Colombia Huila × 1 |
+| Shipping line | Free shipping, 0 ₴ | Flat rate, 80 ₴ | Local pickup (Coffee Shop Kyiv), 0 ₴ |
+| Order total | 1 000 ₴ | 1 060 ₴ | 980 ₴ |
+| Preferred delivery time in the **Shipping** column | Not shown | 14:00–18:00 | Not shown |
 
-Record the order number and the actual shipping line, payment method, and total in the Jira ticket.
+Record the order numbers and the actual shipping line, payment method, total, and preferred delivery time in the Jira ticket.
