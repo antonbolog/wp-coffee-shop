@@ -1,0 +1,145 @@
+/*
+Theme Name: Coffee Shop
+Description: Twenty Twenty-Five child theme with a mobile-friendly WooCommerce product page.
+Template: twentytwentyfive
+Version: 1.0.0
+Requires at least: 6.7
+Requires PHP: 8.1
+License: MIT
+Text Domain: coffee-shop
+*/
+
+.coffee-product {
+	--coffee-espresso: #3b2418;
+	--coffee-roast: #6f4e37;
+	--coffee-crema: #f6efe6;
+	--coffee-tap: 3rem;
+	gap: var(--wp--preset--spacing--50);
+}
+
+.coffee-product__summary > .wp-block-post-title {
+	margin-block-end: 0;
+}
+
+.coffee-product__summary .wp-block-post-excerpt__excerpt {
+	margin-block: var(--wp--preset--spacing--20) 0;
+}
+
+.coffee-product__buy {
+	background: var(--coffee-crema);
+	border-radius: 12px;
+	padding: var(--wp--preset--spacing--40);
+}
+
+.coffee-product__buy > * {
+	margin-block: 0;
+}
+
+.coffee-product__buy .wp-block-woocommerce-product-price,
+.coffee-product__buy .woocommerce-variation-price {
+	color: var(--coffee-espresso);
+	font-weight: 600;
+}
+
+.coffee-product__buy .dispatch-estimate {
+	color: var(--coffee-roast);
+	margin-block-start: var(--wp--preset--spacing--10);
+}
+
+.woocommerce div.product .coffee-product__buy form.cart {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	margin-block: var(--wp--preset--spacing--30) 0;
+}
+
+.woocommerce div.product .coffee-product__buy form.cart::before,
+.woocommerce div.product .coffee-product__buy form.cart::after {
+	display: none;
+}
+
+.woocommerce div.product .coffee-product__buy form.variations_form {
+	display: block;
+}
+
+.woocommerce div.product .coffee-product__buy table.variations {
+	margin: 0;
+}
+
+.coffee-product__buy table.variations tbody,
+.coffee-product__buy table.variations tr,
+.coffee-product__buy table.variations tr th,
+.coffee-product__buy table.variations tr td {
+	display: block;
+	padding: 0;
+	text-align: start;
+}
+
+.coffee-product__buy table.variations label {
+	font-weight: 600;
+}
+
+.coffee-product__buy table.variations select {
+	background-color: #fff;
+	border: 1px solid var(--coffee-roast);
+	border-radius: 8px;
+	font-size: 1rem;
+	margin: var(--wp--preset--spacing--10) 0 0;
+	min-height: var(--coffee-tap);
+	width: 100%;
+}
+
+.coffee-product__buy .reset_variations {
+	color: var(--coffee-roast);
+	display: inline-block;
+	padding-block: 0.5rem;
+}
+
+.coffee-product__buy .woocommerce-variation-price {
+	font-size: var(--wp--preset--font-size--x-large);
+}
+
+.coffee-product__buy .woocommerce-variation-add-to-cart {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	margin-block-start: var(--wp--preset--spacing--20);
+}
+
+.coffee-product__buy .quantity input.qty {
+	border: 1px solid var(--coffee-roast);
+	border-radius: 8px;
+	font-size: 1rem;
+	height: var(--coffee-tap);
+	text-align: center;
+	width: 4.5rem;
+}
+
+.coffee-product__buy .single_add_to_cart_button {
+	background-color: var(--coffee-espresso);
+	border-radius: 8px;
+	color: #fff;
+	flex: 1;
+	font-size: 1rem;
+	font-weight: 600;
+	min-height: var(--coffee-tap);
+	padding: 0.75rem 1rem;
+}
+
+.coffee-product__buy .single_add_to_cart_button:hover,
+.coffee-product__buy .single_add_to_cart_button:focus-visible {
+	background-color: var(--coffee-roast);
+}
+
+.coffee-product__buy .single_add_to_cart_button.disabled {
+	opacity: 0.6;
+}
+
+@media (max-width: 781px) {
+	.coffee-product__buy {
+		padding: var(--wp--preset--spacing--30);
+	}
+
+	.coffee-product__gallery {
+		margin-inline: auto;
+		max-width: 20rem;
+	}
+}

@@ -9,6 +9,7 @@ Pickup at Coffee Shop Kyiv is free at every subtotal.
 [Shipping and payment setup](docs/shipping-setup.md) has the admin steps, and [Checkout validation](docs/checkout-validation.md) has the guest checkout checks.
 Product pages show a dispatch estimate below the price, from the [Dispatch Estimate plugin](#dispatch-estimate-plugin).
 Checkout offers an optional preferred delivery time for shipped orders, from the [Preferred Delivery Time plugin](#preferred-delivery-time-plugin).
+Product pages use the [Coffee Shop theme](#coffee-shop-theme), a Twenty Twenty-Five child theme.
 
 ## First run
 
@@ -146,6 +147,28 @@ An order placed without a window shows nothing there.
 
 WooCommerce 11.2.2 hides the field in the browser for Local pickup but still saves a window chosen before the switch.
 The plugin removes the window from pickup orders when the order is placed, so a pickup order never stores a delivery preference.
+
+### Coffee Shop theme
+
+The theme source lives in `themes/coffee-shop`.
+It is a child theme of Twenty Twenty-Five and changes only the WooCommerce single product template and its styles.
+Other pages look the same as with Twenty Twenty-Five.
+
+The product page puts the title, short description, and a purchase panel before the product image, so on a phone the price and Add to cart show without scrolling past the image.
+The panel holds the main price, the dispatch estimate, the weight selector for variable products, the quantity, and Add to cart.
+The purchase controls are WooCommerce's own Product Price and Add to Cart Form blocks.
+
+`compose.yaml` mounts `./themes/coffee-shop` read-only at `wp-content/themes/coffee-shop` in the `wordpress` and `cli` services, the same way as the plugins.
+Run `make up` to start the store with the mount.
+
+Activate the theme once in the admin:
+
+1. Open **Appearance > Themes**.
+2. Find **Coffee Shop** and select **Activate**.
+
+Twenty Twenty-Five must stay installed, because the child theme loads its templates and styles.
+To return to the previous look, activate **Twenty Twenty-Five** again.
+Customizations made in the Site Editor belong to the active theme, so changes saved for Twenty Twenty-Five do not carry over to Coffee Shop.
 
 ## Check the checkout
 
