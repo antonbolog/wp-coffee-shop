@@ -1,7 +1,7 @@
 # Shipping and payment setup
 
 These WooCommerce Admin steps configure delivery, pickup, and payment.
-Complete [General settings](../README.md#general-settings) first, so the store sells to Ukraine in hryvnia.
+Complete [General settings](store-setup.md#general-settings) first, so the store sells to Ukraine in hryvnia.
 
 | Option | Cost | Available |
 | --- | ---: | --- |

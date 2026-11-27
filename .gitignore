@@ -28,3 +28,9 @@ Thumbs.db
 
 # WordPress core, plugins, and uploads (bind-mounted into the container)
 /wordpress*/
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/

@@ -1,7 +1,7 @@
 # Checkout validation
 
 These guest checkout checks confirm the Ukraine shipping rule and the preferred delivery time.
-Configure the store first with the [README admin steps](../README.md#configure-the-store-in-the-admin) and [Shipping and payment setup](shipping-setup.md).
+Configure the store first with the [Store setup](store-setup.md) and [Shipping and payment setup](shipping-setup.md).
 
 ## Demo customer
 
