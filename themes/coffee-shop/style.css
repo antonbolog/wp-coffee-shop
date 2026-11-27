@@ -1,8 +1,8 @@
 /*
 Theme Name: Coffee Shop
-Description: Twenty Twenty-Five child theme with a mobile-friendly WooCommerce product page.
+Description: Twenty Twenty-Five child theme with the Coffee Shop Kyiv warm editorial storefront: header, homepage, catalogue, and a mobile-friendly product page.
 Template: twentytwentyfive
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 6.7
 Requires PHP: 8.1
 License: MIT
@@ -10,9 +10,9 @@ Text Domain: coffee-shop
 */
 
 .coffee-product {
-	--coffee-espresso: #3b2418;
-	--coffee-roast: #6f4e37;
-	--coffee-crema: #f6efe6;
+	--coffee-espresso: var(--wp--preset--color--espresso);
+	--coffee-roast: var(--wp--preset--color--roast-muted);
+	--coffee-crema: var(--wp--preset--color--parchment);
 	--coffee-tap: 3rem;
 	gap: var(--wp--preset--spacing--50);
 }
@@ -27,7 +27,7 @@ Text Domain: coffee-shop
 
 .coffee-product__buy {
 	background: var(--coffee-crema);
-	border-radius: 12px;
+	border-radius: 0;
 	padding: var(--wp--preset--spacing--40);
 }
 
@@ -95,7 +95,7 @@ Text Domain: coffee-shop
 }
 
 .coffee-product__buy .woocommerce-variation-price {
-	font-size: var(--wp--preset--font-size--x-large);
+	font-size: var(--wp--preset--font-size--large);
 }
 
 .coffee-product__buy .woocommerce-variation-add-to-cart {
@@ -142,4 +142,658 @@ Text Domain: coffee-shop
 		margin-inline: auto;
 		max-width: 20rem;
 	}
+}
+
+/* Storefront: header, homepage, and catalogue (Direction A, warm editorial). */
+
+:root {
+	--coffee-gutter: clamp(1.25rem, 5vw, 4rem);
+	--coffee-wide-inline: max(var(--coffee-gutter), calc((100% - var(--wp--style--global--wide-size, 1280px)) / 2));
+	--coffee-photo-fallback: linear-gradient(155deg, var(--wp--preset--color--parchment) 0%, var(--wp--preset--color--rule) 58%, color-mix(in srgb, var(--wp--preset--color--terracotta) 30%, var(--wp--preset--color--rule)) 100%);
+}
+
+.coffee-header {
+	align-items: center;
+	border-bottom: 1px solid var(--wp--preset--color--rule);
+	gap: 2.25rem;
+	min-height: 88px;
+	padding-inline: var(--coffee-wide-inline);
+}
+
+.coffee-header__title {
+	margin: 0;
+}
+
+.coffee-header__title a,
+.coffee-header .wp-block-navigation-item__content,
+.coffee-header__shop a {
+	color: var(--wp--preset--color--espresso);
+	text-decoration: none;
+}
+
+.coffee-header .coffee-header__nav {
+	margin-inline-start: auto;
+}
+
+.coffee-header .wp-block-navigation__container {
+	gap: 2.25rem;
+}
+
+.coffee-header .wp-block-navigation-item__content,
+.coffee-header__shop a {
+	border-bottom: 2px solid transparent;
+	padding-block: 4px;
+}
+
+.home .coffee-nav-home > a,
+.woocommerce-shop .coffee-nav-shop > a,
+.single-product .coffee-nav-shop > a,
+.tax-product_cat .coffee-nav-shop > a,
+.woocommerce-shop .coffee-header__shop a,
+.single-product .coffee-header__shop a,
+.tax-product_cat .coffee-header__shop a,
+.woocommerce-cart .coffee-nav-cart > a {
+	border-bottom-color: var(--wp--preset--color--terracotta);
+}
+
+.coffee-header__nav .wp-block-navigation__responsive-container:not(.is-menu-open) .coffee-nav-cart,
+.coffee-header__shop {
+	display: none;
+}
+
+/* WooCommerce never renders the mini-cart on the cart and checkout pages, so the bar shows the Cart link there. */
+.woocommerce-cart .coffee-header__nav .wp-block-navigation__responsive-container:not(.is-menu-open) .coffee-nav-cart,
+.woocommerce-checkout .coffee-header__nav .wp-block-navigation__responsive-container:not(.is-menu-open) .coffee-nav-cart {
+	display: flex;
+}
+
+.coffee-header__cart .wc-block-mini-cart__button {
+	align-items: center;
+	background: var(--wp--preset--color--espresso);
+	border-radius: 999px;
+	color: var(--wp--preset--color--cream);
+	font-size: 1.125rem;
+	font-weight: 600;
+	gap: 10px;
+	min-height: 48px;
+	padding: 12px 22px;
+}
+
+.coffee-header__cart .wc-block-mini-cart__quantity-badge {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+}
+
+.coffee-header__cart .wc-block-mini-cart__icon {
+	height: 24px;
+	margin: 0;
+	width: 24px;
+}
+
+/* The mini-cart sets the badge colours inline from its block settings. */
+.coffee-header__cart .wc-block-mini-cart__badge {
+	background: none !important;
+	border: 0;
+	color: inherit !important;
+	font: inherit;
+	height: auto;
+	inset: auto;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+	position: static;
+	transform: none;
+}
+
+.coffee-header__cart .wc-block-mini-cart__badge::before {
+	content: "Cart (";
+}
+
+.coffee-header__cart .wc-block-mini-cart__badge::after {
+	content: ")";
+}
+
+/* WordPress opens the navigation overlay below 600px, so the bar switches layout at the same width. */
+@media (max-width: 599px) {
+	.coffee-header {
+		gap: 0;
+		min-height: 64px;
+		padding-inline: 4px;
+	}
+
+	.coffee-header .coffee-header__nav {
+		margin: 0;
+		order: -1;
+	}
+
+	.coffee-header__title {
+		flex: 1;
+		font-size: 1.3125rem;
+		min-width: 0;
+	}
+
+	.coffee-header__shop {
+		display: block;
+		font-size: 1.0625rem;
+		font-weight: 700;
+		margin: 0 4px 0 0;
+	}
+
+	.coffee-header__shop a {
+		align-items: center;
+		box-sizing: border-box;
+		display: flex;
+		min-height: 44px;
+		padding: 0 6px;
+	}
+
+	.coffee-header .wp-block-navigation__responsive-container-open,
+	.coffee-header .wp-block-navigation__responsive-container-close {
+		align-items: center;
+		display: flex;
+		height: 48px;
+		justify-content: center;
+		width: 48px;
+	}
+
+	.coffee-header .wp-block-navigation__responsive-container-open svg,
+	.coffee-header .wp-block-navigation__responsive-container-close svg {
+		height: 26px;
+		width: 26px;
+	}
+
+	.coffee-header__cart .wc-block-mini-cart__button {
+		background: none;
+		color: var(--wp--preset--color--espresso);
+		height: 48px;
+		justify-content: center;
+		padding: 0;
+		width: 48px;
+	}
+
+	.coffee-header__cart .wc-block-mini-cart__quantity-badge {
+		position: relative;
+	}
+
+	.coffee-header__cart .wc-block-mini-cart__icon {
+		height: 28px;
+		width: 28px;
+	}
+
+	.coffee-header__cart .wc-block-mini-cart__badge {
+		align-items: center;
+		background: var(--wp--preset--color--terracotta) !important;
+		border-radius: 10px;
+		color: #fff !important;
+		display: flex;
+		font-size: 0.75rem;
+		font-weight: 700;
+		height: 20px;
+		justify-content: center;
+		min-width: 20px;
+		padding: 0 4px;
+		position: absolute;
+		right: -8px;
+		top: -6px;
+	}
+
+	.coffee-header__cart .wc-block-mini-cart__badge::before,
+	.coffee-header__cart .wc-block-mini-cart__badge::after {
+		content: none;
+	}
+
+	.coffee-header .wp-block-navigation__responsive-container.is-menu-open {
+		padding: 72px 24px 24px;
+	}
+
+	.coffee-header .is-menu-open .wp-block-navigation__container {
+		align-items: stretch;
+		gap: 0;
+		width: 100%;
+	}
+
+	.coffee-header .is-menu-open .wp-block-navigation-item {
+		border-bottom: 1px solid var(--wp--preset--color--rule);
+		width: 100%;
+	}
+
+	.coffee-header .is-menu-open .wp-block-navigation-item__content {
+		align-items: center;
+		border-bottom: 0;
+		display: flex;
+		font-family: var(--wp--preset--font-family--heading);
+		font-size: 2rem;
+		font-weight: 500;
+		min-height: 68px;
+		padding: 0;
+	}
+}
+
+.coffee-home {
+	margin-block: 0;
+}
+
+.coffee-hero {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-block: 0;
+	min-height: 620px;
+}
+
+.coffee-hero__text {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+	justify-content: center;
+	padding: 96px var(--coffee-gutter) 96px var(--coffee-wide-inline);
+}
+
+.coffee-hero__text > *,
+.coffee-hero__actions > * {
+	margin: 0;
+}
+
+.coffee-hero h1 {
+	line-height: 1.05;
+	text-wrap: balance;
+}
+
+.coffee-eyebrow {
+	color: var(--wp--preset--color--terracotta);
+	font-size: 0.9375rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.coffee-lede {
+	color: var(--wp--preset--color--roast-muted);
+	font-size: 1.3125rem;
+	line-height: 1.55;
+	max-width: 460px;
+}
+
+.coffee-hero__actions {
+	align-items: center;
+	gap: 16px;
+	margin-top: 8px;
+}
+
+.coffee-hero .wp-block-button__link {
+	padding: 18px 32px;
+}
+
+.coffee-hero__more a,
+.coffee-more-link a {
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 5px;
+}
+
+.coffee-hero__more a {
+	color: var(--wp--preset--color--espresso);
+}
+
+.coffee-hero__media.wp-block-cover {
+	margin: 0;
+	min-height: 100%;
+	padding: 0;
+}
+
+.coffee-hero__media:not(:has(.wp-block-cover__image-background, .wp-block-cover__video-background)) {
+	background: var(--coffee-photo-fallback);
+}
+
+.coffee-coffees {
+	align-items: end;
+	column-gap: 2rem;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	margin-block: 0;
+	padding: 88px var(--coffee-wide-inline);
+	row-gap: 40px;
+}
+
+.coffee-coffees > * {
+	margin: 0;
+}
+
+.coffee-coffees > .coffee-more-link {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+.coffee-coffees > .coffee-collection {
+	grid-column: 1 / -1;
+}
+
+.coffee-more-link a {
+	font-weight: 700;
+}
+
+.coffee-collection .wc-block-product-template {
+	display: grid;
+	gap: 32px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+}
+
+/* WooCommerce sizes columns with .is-flex-container.is-flex-container.columns-N > li; the grid needs a stronger selector. */
+.coffee-collection .wc-block-product-template.is-flex-container.is-flex-container > li {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 0;
+	max-width: none;
+	width: auto;
+}
+
+.coffee-collection .wc-block-product-template > li > * {
+	margin: 0;
+}
+
+.coffee-card__image {
+	background: var(--coffee-photo-fallback);
+	margin: 0;
+	overflow: hidden;
+}
+
+.coffee-card__image a,
+.coffee-card__image img {
+	display: block;
+	height: 100%;
+	width: 100%;
+}
+
+.coffee-card__image img {
+	object-fit: cover;
+}
+
+.coffee-card__image img.woocommerce-placeholder,
+.wc-block-components-product-image img.woocommerce-placeholder,
+.woocommerce-product-gallery__image--placeholder img {
+	opacity: 0;
+}
+
+.wc-block-components-product-image:has(img.woocommerce-placeholder),
+.woocommerce-product-gallery__image--placeholder {
+	background: var(--coffee-photo-fallback);
+}
+
+.coffee-collection--home .coffee-card__image {
+	height: 340px;
+}
+
+.coffee-collection--shop .coffee-card__image {
+	height: 360px;
+}
+
+.coffee-card__body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.coffee-card__body > *,
+.coffee-card__row > * {
+	margin: 0;
+}
+
+.coffee-card__row {
+	align-items: baseline;
+	gap: 1rem;
+}
+
+.coffee-card__title a {
+	color: var(--wp--preset--color--espresso);
+	text-decoration: none;
+}
+
+.coffee-card__title a:hover,
+.coffee-card__title a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.coffee-card__notes {
+	color: var(--wp--preset--color--roast-muted);
+	line-height: 1.4;
+}
+
+.coffee-card__notes:empty,
+.coffee-card__notes:not(:has(p)) {
+	display: none;
+}
+
+.coffee-card__notes p {
+	margin: 0;
+}
+
+.coffee-card__price {
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.coffee-collection--shop .wc-block-product-template.is-flex-container.is-flex-container > li {
+	background: var(--wp--preset--color--parchment);
+	gap: 14px;
+	padding: 20px;
+}
+
+.coffee-collection--shop .coffee-card__title {
+	font-size: clamp(1.625rem, 1.4rem + 0.6vw, 1.875rem);
+}
+
+/* WooCommerce adds a View cart link under the button after an add, so the row aligns to the top and the price matches the button height. */
+.coffee-card__buy {
+	align-items: flex-start;
+	gap: 12px;
+	margin-top: 6px;
+}
+
+.coffee-card__buy .coffee-card__price {
+	line-height: 48px;
+}
+
+.coffee-card__button {
+	align-items: flex-end;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.coffee-card__buy > * {
+	margin: 0;
+}
+
+.coffee-collection--shop .coffee-card__price {
+	font-size: 1.375rem;
+}
+
+.coffee-card__button .wp-block-button__link {
+	align-items: center;
+	display: inline-flex;
+	font-size: 1.0625rem;
+	min-height: 48px;
+	padding: 14px 22px;
+}
+
+.coffee-card__button .added_to_cart {
+	color: var(--wp--preset--color--terracotta);
+	font-weight: 600;
+	margin: 0;
+	padding: 0;
+}
+
+.coffee-catalogue {
+	padding-bottom: 96px;
+	padding-top: 48px;
+}
+
+.coffee-catalogue > * + * {
+	margin-block-start: 40px;
+}
+
+.coffee-catalogue__head {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.coffee-catalogue__head > * {
+	margin: 0;
+}
+
+.coffee-catalogue__head .woocommerce-breadcrumb,
+.coffee-catalogue__head .woocommerce-breadcrumb a {
+	color: var(--wp--preset--color--roast-muted);
+	font-weight: 600;
+}
+
+.coffee-catalogue__head .wp-block-query-title {
+	font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+}
+
+@media (max-width: 781px) {
+	.coffee-hero {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+	}
+
+	.coffee-hero__media.wp-block-cover {
+		min-height: 320px;
+		order: -1;
+	}
+
+	.coffee-hero__text {
+		gap: 18px;
+		padding: 32px 24px 40px;
+	}
+
+	.coffee-eyebrow {
+		font-size: 0.8125rem;
+	}
+
+	.coffee-lede {
+		font-size: 1.125rem;
+		line-height: 1.5;
+	}
+
+	.coffee-hero__actions,
+	.coffee-hero .wp-block-buttons,
+	.coffee-hero .wp-block-button {
+		width: 100%;
+	}
+
+	.coffee-hero .wp-block-button__link {
+		align-items: center;
+		display: flex;
+		justify-content: center;
+		min-height: 56px;
+		padding: 0 24px;
+	}
+
+	.coffee-hero__more {
+		display: none;
+	}
+
+	.coffee-coffees {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 36px 24px;
+		row-gap: 24px;
+	}
+
+	.coffee-coffees > .coffee-more-link {
+		grid-column: 1;
+		grid-row: auto;
+	}
+
+	.coffee-more-link a {
+		align-items: center;
+		display: flex;
+		min-height: 44px;
+	}
+
+	.coffee-collection .wc-block-product-template {
+		gap: 24px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.coffee-collection--home .wc-block-product-template.is-flex-container.is-flex-container > li {
+		align-items: center;
+		display: grid;
+		gap: 16px;
+		grid-template-columns: 104px minmax(0, 1fr);
+	}
+
+	.coffee-collection--home .coffee-card__image {
+		height: 104px;
+		width: 104px;
+	}
+
+	.coffee-collection--home .coffee-card__body {
+		gap: 4px;
+	}
+
+	.coffee-collection--home .coffee-card__row {
+		display: contents;
+	}
+
+	.coffee-collection--home .coffee-card__title {
+		font-size: 1.375rem;
+		order: 1;
+	}
+
+	.coffee-collection--home .coffee-card__notes {
+		font-size: 1rem;
+		order: 2;
+	}
+
+	.coffee-collection--home .coffee-card__price {
+		font-size: 1.0625rem;
+		order: 3;
+	}
+
+	.coffee-collection--shop .wc-block-product-template.is-flex-container.is-flex-container > li {
+		gap: 12px;
+		padding: 16px;
+	}
+
+	.coffee-collection--shop .coffee-card__image {
+		height: 240px;
+	}
+
+	.coffee-collection--shop .coffee-card__title {
+		font-size: 1.625rem;
+	}
+
+	.coffee-catalogue {
+		padding-bottom: 40px;
+		padding-top: 24px;
+	}
+
+	.coffee-catalogue > * + * {
+		margin-block-start: 24px;
+	}
+
+	.coffee-catalogue__head .wp-block-query-title {
+		font-size: 2.5rem;
+	}
+}
+
+.coffee-footer {
+	color: var(--wp--preset--color--roast-muted);
+	font-size: 1rem;
+	gap: 1rem 2rem;
+	padding: 40px var(--coffee-wide-inline);
+}
+
+.coffee-footer > * {
+	margin: 0;
+}
+
+.coffee-footer a {
+	color: var(--wp--preset--color--roast-muted);
 }
