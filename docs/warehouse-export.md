@@ -1,6 +1,6 @@
 # Warehouse export
 
-The [Warehouse Export plugin](../README.md#warehouse-export-plugin) sends each order to the warehouse when it enters **Processing**.
+The [Warehouse Export plugin](plugins.md#warehouse-export-plugin) sends each order to the warehouse when it enters **Processing**.
 Locally, the warehouse is a mock API in `warehouse-mock/index.php`.
 
 ## How an export runs

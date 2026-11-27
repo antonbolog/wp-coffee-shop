@@ -6,11 +6,13 @@ It runs against an already configured store and does not change its settings, pr
 ## Prerequisites
 
 - Node.js 20 or later and npm.
-- A store set up with `make setup` and configured with the [README admin steps](../README.md#configure-the-store-in-the-admin) and [Shipping and payment setup](shipping-setup.md).
-- The catalogue from the README: **Colombia Huila** at 340 ₴ and **House Espresso Blend** with the **250 g** (320 ₴) and **1 kg** (1 050 ₴) weights, at `/product/colombia-huila/` and `/product/house-espresso-blend/`.
+- A store set up with `make setup` and configured with [Store setup](store-setup.md), including [Shipping and payment setup](shipping-setup.md).
+- The products from [Catalog](catalog.md): **Colombia Huila** at 340 ₴ and **House Espresso Blend** with the **250 g** (320 ₴) and **1 kg** (1 050 ₴) weights, at `/product/colombia-huila/` and `/product/house-espresso-blend/`.
 - **Post name** permalinks, the Cart and Checkout blocks, **Cash on delivery** as the only payment method, and the **Coffee Shop Kyiv** pickup location.
-- The Preferred Delivery Time plugin active, because the order test checks that the time is left blank.
+- The [Preferred Delivery Time plugin](plugins.md#preferred-delivery-time-plugin) active, because the order test checks that the time is left blank.
 - HPOS order storage, which is the WooCommerce default, because the admin check opens the order at `admin.php?page=wc-orders`.
+
+## Install
 
 Install the test runner and its browser once:
 
@@ -19,10 +21,18 @@ npm ci
 npx playwright install chromium
 ```
 
-## Run against the local store
+## List the tests
+
+```sh
+npm run test:e2e -- --list
+```
+
+This prints the four tests without running them or opening a browser.
+
+## Run the full local order test
 
 Start the store with `make up`.
-Enter the admin password from [First run](../README.md#first-run) at the hidden prompt, then run the suite:
+Enter the admin password from [Local store](../README.md#local-store) at the hidden prompt, then run the suite:
 
 ```sh
 read -rs WP_ADMIN_PASSWORD && export WP_ADMIN_PASSWORD
@@ -59,3 +69,23 @@ E2E_PLACE_ORDER=0 STORE_URL=https://store.example npm run test:e2e
 ```
 
 The cart tests run, adding items to guest carts and filling in the demo address, and the order test is skipped, so the run stops before **Place Order**.
+
+[Quick start](../README.md#playwright) has commands for a headed run and for debugging one test.
+
+## Troubleshooting
+
+When a test fails, Playwright prints the failed assertion and writes an `error-context.md` file with the page structure under `test-results/`, which Git ignores.
+To watch a failing test, add `--headed --workers=1`, or step through it with `--debug` and `-g '<title>'`.
+
+| Message | Cause and fix |
+| --- | --- |
+| `Executable doesn't exist` | The Chromium build for the pinned Playwright version is missing. Run `npx playwright install chromium`. |
+| `net::ERR_CONNECTION_REFUSED` | The store is not running. Run `make up`. |
+| Timeout on the `cart is currently empty` heading | The Cart page does not use the Cart block, or the store is not set up. Follow [Store setup](store-setup.md). |
+| Timeout on `Weight`, `Product quantity`, or `added to your cart` | A product page is missing or differs from [Catalog](catalog.md), or permalinks are not **Post name**. |
+| Wrong subtotal, total, or shipping rate | The prices, the currency format, or the shipping rules differ from [Catalog](catalog.md), [General settings](store-setup.md#general-settings), or [Shipping and payment setup](shipping-setup.md). |
+| `Set WP_ADMIN_USER and WP_ADMIN_PASSWORD to verify orders in the admin.` | The order test is enabled but a credential variable is empty. Export both before the run. |
+| `Refusing to place orders or sign in at <origin>.` | `STORE_URL`, or a redirect, leads to an origin outside the allowlist. Use the local store, or add an isolated test store to `E2E_ORDER_ORIGINS`. |
+| `A test that submits an order must not be retried.` | The order test was started as a retry. Run it again without retries. |
+| `Blocked <METHOD> <url>: redirect to ...` or `: unapproved origin.` | A non-GET request from the checkout was redirected or sent to another origin. Check the site URL settings and any redirect plugins before running the order test again. |
+| Admin checks fail after `Placed order` | The order was placed. Record its number, fix the cause, and remember that the next run places another order. |
