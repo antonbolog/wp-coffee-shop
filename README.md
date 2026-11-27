@@ -197,4 +197,5 @@ Orders that were already in Processing before activation are not exported.
 ## Check the checkout
 
 After any change to shipping, payments, or checkout, run the guest checks in [Checkout validation](docs/checkout-validation.md).
+[Playwright checkout tests](docs/playwright-tests.md) automate the cart checks and the 1 000 ₴ order.
 After any change to the warehouse export, also run the checks in [Warehouse export](docs/warehouse-export.md#check-the-export).
