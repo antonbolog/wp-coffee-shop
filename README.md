@@ -9,9 +9,9 @@ Custom plugins add dispatch estimates, a preferred delivery time, and a warehous
 
 ## Stack
 
-- WordPress 7.1.4 on PHP 8.3 with Apache, and WooCommerce 11.2.2.
+- WordPress 7.1.5 on PHP 8.4 with Apache, and WooCommerce 11.3.1.
 - MariaDB 11.4.9.
-- WP-CLI 2.12.0, for the install and the warehouse export scheduler.
+- WP-CLI 2.12.0 on PHP 8.4, for the install and the warehouse export scheduler.
 - Coffee Shop, a Twenty Twenty-Five child theme, and three plugins in `plugins/`.
 - A PHP and SQLite warehouse mock in `warehouse-mock/`.
 - Playwright Test 1.65.1 for the checkout tests in `e2e/`.
@@ -34,7 +34,7 @@ Then configure the store once with [Store setup](docs/store-setup.md), which cov
 
 | Command | Effect |
 | --- | --- |
-| `make setup` | Starts the containers, installs WordPress, and installs and activates WooCommerce. Running it again on an installed store changes nothing. |
+| `make setup` | Starts the containers, installs WordPress, and installs and activates WooCommerce. Running it again on an installed store changes nothing, so an installed store is upgraded with [Upgrade an existing store](docs/upgrade.md). |
 | `make up` | Starts the store, or resumes it after `make stop`, and waits until it is healthy. |
 | `make stop` | Stops the containers. |
 
@@ -76,3 +76,4 @@ The [Playwright guide](docs/playwright-tests.md) has the full local order test, 
 - [Checkout validation](docs/checkout-validation.md): the manual guest checkout checks.
 - [Playwright checkout tests](docs/playwright-tests.md): the automated checks and the order test.
 - [Warehouse export](docs/warehouse-export.md): the export flow, the mock API, and its checks.
+- [Upgrade an existing store](docs/upgrade.md): the backup, the WordPress and WooCommerce updates, and the restore.

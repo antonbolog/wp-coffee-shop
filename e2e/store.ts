@@ -120,7 +120,7 @@ export const test = base.extend<Fixtures>({
   checkoutWith: async ({ page }, use) => {
     await use(async (cart) => {
       await page.goto('/cart/');
-      await expect(page.getByRole('heading', { name: /cart is currently empty/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /cart is (currently )?empty/i })).toBeVisible();
 
       for (const item of cart.items) {
         await page.goto(`/product/${item.slug}/`);

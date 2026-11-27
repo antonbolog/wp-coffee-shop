@@ -13,8 +13,9 @@ From the repository root, run:
 make setup
 ```
 
-This starts WordPress, MariaDB, the warehouse mock, and the export scheduler, installs WordPress, and installs and activates WooCommerce 11.2.2 with WP-CLI.
+This starts WordPress, MariaDB, the warehouse mock, and the export scheduler, installs WordPress, and installs and activates WooCommerce 11.3.1 with WP-CLI.
 Running it again on an installed store changes nothing.
+To move an installed store to new pinned versions, follow [Upgrade an existing store](upgrade.md).
 
 Open the [WordPress admin](http://localhost:8097/wp-admin/) and sign in with the [local admin credentials](../README.md#local-store).
 
