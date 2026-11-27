@@ -81,7 +81,7 @@ To watch a failing test, add `--headed --workers=1`, or step through it with `--
 | --- | --- |
 | `Executable doesn't exist` | The Chromium build for the pinned Playwright version is missing. Run `npx playwright install chromium`. |
 | `net::ERR_CONNECTION_REFUSED` | The store is not running. Run `make up`. |
-| Timeout on the `cart is currently empty` heading | The Cart page does not use the Cart block, or the store is not set up. Follow [Store setup](store-setup.md). |
+| Timeout on the `cart is (currently )?empty` heading | The Cart page does not use the Cart block, or the store is not set up. Follow [Store setup](store-setup.md). |
 | Timeout on `Weight`, `Product quantity`, or `added to your cart` | A product page is missing or differs from [Catalog](catalog.md), or permalinks are not **Post name**. |
 | Wrong subtotal, total, or shipping rate | The prices, the currency format, or the shipping rules differ from [Catalog](catalog.md), [General settings](store-setup.md#general-settings), or [Shipping and payment setup](shipping-setup.md). |
 | `Set WP_ADMIN_USER and WP_ADMIN_PASSWORD to verify orders in the admin.` | The order test is enabled but a credential variable is empty. Export both before the run. |
