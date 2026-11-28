@@ -12,6 +12,7 @@ x-wordpress-volumes: &wordpress-volumes
   - ./plugins/preferred-delivery-time:/var/www/html/wp-content/plugins/preferred-delivery-time:ro
   - ./plugins/warehouse-export:/var/www/html/wp-content/plugins/warehouse-export:ro
   - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
+  - ./plugins/featured-coffee:/var/www/html/wp-content/plugins/featured-coffee:ro
 
 services:
   db:
