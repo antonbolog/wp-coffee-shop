@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "coffee-shop/featured-coffee",
+  "version": "1.0.0",
+  "title": "Featured Coffee",
+  "category": "widgets",
+  "icon": "coffee",
+  "description": "Shows a selection of coffees from the shop.",
+  "textdomain": "featured-coffee",
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "default": "Featured Coffee"
+    },
+    "productIds": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "default": []
+    },
+    "showPrice": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

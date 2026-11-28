@@ -1,6 +1,6 @@
 # Plugins
 
-The store runs three custom plugins from this repository.
+The store runs four custom plugins from this repository.
 `compose.yaml` mounts each plugin directory read-only into `wp-content/plugins/` in the `wordpress` and `cli` services, so the storefront and WP-CLI use the files from Git.
 Run `make up` to start the store with the mounts.
 Edits to a plugin file take effect on the next page load, without reinstalling the plugin.
@@ -64,3 +64,45 @@ The order screen shows the export status and the warehouse order ID.
 Activate **Warehouse Export**.
 The plugin needs no settings.
 Orders that were already in Processing before activation are not exported.
+
+## Featured Coffee plugin
+
+The plugin source lives in `plugins/featured-coffee`.
+It registers the **Featured Coffee** block, `coffee-shop/featured-coffee`, in the **Widgets** category of the block inserter.
+Each block stores its heading, the IDs of the selected products, and its **Show price** setting in its own block attributes, so every instance keeps its own selection.
+The block saves no HTML.
+`render.php` loads the selected products from WooCommerce on every page load and shows each name with a link to the product, the current price, and the stock status.
+A change to a price or stock status in **Products** therefore shows on the next page load, without editing the block.
+Hidden, trashed, and deleted products are skipped, and a block with no visible products shows nothing.
+
+Activate **Featured Coffee**.
+The plugin needs no settings.
+
+In the editor, the block shows only its heading.
+To see the products, preview the page or open the storefront.
+To configure a block, select it and open **Settings > Block**:
+
+- **Show price** shows or hides the prices in that block only.
+- **Products** lists the published, visible products from the WooCommerce Store API, up to 100.
+  Check the coffees to feature.
+  They show in the order they were checked.
+
+The block also works on other pages and posts.
+Insert it in the page editor and configure it the same way.
+
+### Add Featured Coffee to the homepage
+
+Activate the [Coffee Shop theme](theme.md) first, because it provides the **Front Page** template.
+
+1. Open **Appearance > Editor > Templates** and select **Front Page**.
+2. Open the block inserter, search for `Featured Coffee`, and insert the block below **The coffees** section.
+3. Select the block's heading and type `Featured on the homepage`.
+4. With the block selected, open **Settings > Block**, leave **Show price** on, and check **Ethiopia Sidamo** under **Products**.
+5. Select **Save**.
+
+The homepage then shows Ethiopia Sidamo with its current price and **In stock** below **The coffees**.
+
+Saving stores a customized copy of the **Front Page** template in the local WordPress database, and that copy replaces `themes/coffee-shop/templates/front-page.html`.
+The block and its settings are not in Git, so a fresh clone or another store shows the homepage without the block until you repeat these steps.
+While the copy exists, later changes to `front-page.html` do not show on the homepage.
+**Reset** in the Site Editor deletes the copy and returns to the theme file, which removes the block and any other Front Page changes, such as the hero photo from [Photos](theme.md#photos).
