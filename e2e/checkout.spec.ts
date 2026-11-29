@@ -1,4 +1,4 @@
-import { carts, expect, price, summaryValue, test } from './store';
+import { carts, expect, expectGift, expectSubtotal, price, promotionEnabled, summaryValue, test } from './store';
 
 for (const [name, cart] of Object.entries(carts)) {
   test(`cart ${name} offers the expected delivery, pickup, and payment`, async ({ page, checkoutWith }) => {
@@ -14,6 +14,20 @@ for (const [name, cart] of Object.entries(carts)) {
       await expect(options).toHaveAccessibleName(/^Free shipping/);
     }
     await expect(page.getByRole('radio', { name: 'Cash on delivery' })).toBeChecked();
+    await expect(summaryValue(page, 'Total')).toHaveText(price(cart.deliveryTotal));
+    if (promotionEnabled) await expectGift(page, cart.gift);
+
+    await page.goto('/cart/');
+    if (promotionEnabled) await expectGift(page, cart.gift);
+    await expectSubtotal(page, cart.subtotal);
+    const shipping = page.locator('.wc-block-components-totals-shipping');
+    await expect(shipping).toContainText(cart.delivery);
+    await expect(shipping).not.toContainText(cart.delivery === 'Flat rate' ? 'Free shipping' : 'Flat rate');
+    await expect(summaryValue(page, 'Estimated total')).toHaveText(price(cart.deliveryTotal));
+
+    await page.goto('/checkout/');
+    if (promotionEnabled) await expectGift(page, cart.gift);
+    await expect(summaryValue(page, 'Subtotal')).toHaveText(price(cart.subtotal));
     await expect(summaryValue(page, 'Total')).toHaveText(price(cart.deliveryTotal));
 
     await page.getByRole('radio', { name: 'Local pickup' }).check();

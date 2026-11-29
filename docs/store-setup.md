@@ -48,7 +48,7 @@ Create the three products in [Catalog](catalog.md).
 
 ## Plugins
 
-Activate and configure the four plugins in [Plugins](plugins.md).
+Activate and configure the five plugins in [Plugins](plugins.md).
 Set the dispatch estimates after the products exist.
 
 ## Theme

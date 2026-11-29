@@ -5,7 +5,7 @@ The [WordPress practice plan](https://abolog.atlassian.net/wiki/x/C4AB) tracks t
 
 The store sells three coffees and accepts cash on delivery.
 Delivery within Ukraine costs 80 ₴ below a 1 000 ₴ subtotal and is free from 1 000 ₴, and pickup at Coffee Shop Kyiv is always free.
-Custom plugins add dispatch estimates, a preferred delivery time, a warehouse export, and a Featured Coffee block that lets an editor choose the coffees on the homepage.
+Custom plugins add dispatch estimates, a preferred delivery time, a warehouse export, a Featured Coffee block that lets an editor choose the coffees on the homepage, and a free Ethiopia Sidamo with three or more 250 g packs.
 A child theme improves the mobile product page.
 
 ## Stack
@@ -13,7 +13,7 @@ A child theme improves the mobile product page.
 - WordPress 7.1.5 on PHP 8.4 with Apache, and WooCommerce 11.3.1.
 - MariaDB 11.4.9.
 - WP-CLI 2.12.0 on PHP 8.4, for the install and the warehouse export scheduler.
-- Coffee Shop, a Twenty Twenty-Five child theme, and four plugins in `plugins/`.
+- Coffee Shop, a Twenty Twenty-Five child theme, and five plugins in `plugins/`.
 - A PHP and SQLite warehouse mock in `warehouse-mock/`.
 - Playwright Test 1.65.1 for the checkout tests in `e2e/`.
 
@@ -59,7 +59,7 @@ Both commands below run against the local store with order placement disabled, s
 E2E_PLACE_ORDER=0 npm run test:e2e -- --headed --workers=1
 ```
 
-Runs the cart A, B, and C checkout checks one at a time in a visible browser window, so you can watch each cart being built and checked.
+Runs the cart A, B, and C checkout checks and the gift promotion checks one at a time in a visible browser window, so you can watch each cart being built and checked.
 The order test is skipped.
 
 ```sh

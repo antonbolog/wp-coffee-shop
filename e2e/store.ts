@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 export type CartItem = { slug: string; weight?: string; quantity: number };
 export type Cart = {
@@ -8,6 +8,7 @@ export type Cart = {
   deliveryCost: number;
   deliveryTotal: number;
   pickupTotal: number;
+  gift: boolean;
 };
 
 export const carts = {
@@ -21,6 +22,7 @@ export const carts = {
     deliveryCost: 80,
     deliveryTotal: 1060,
     pickupTotal: 980,
+    gift: true,
   },
   B: {
     items: [
@@ -32,6 +34,7 @@ export const carts = {
     deliveryCost: 0,
     deliveryTotal: 1000,
     pickupTotal: 1000,
+    gift: true,
   },
   C: {
     items: [{ slug: 'house-espresso-blend', weight: '1 kg', quantity: 1 }],
@@ -40,6 +43,7 @@ export const carts = {
     deliveryCost: 0,
     deliveryTotal: 1050,
     pickupTotal: 1050,
+    gift: false,
   },
 } satisfies Record<string, Cart>;
 
@@ -64,6 +68,75 @@ export function summaryValue(page: Page, label: string) {
     .locator('.wc-block-components-totals-item')
     .filter({ has: page.locator('.wc-block-components-totals-item__label').getByText(label, { exact: true }) })
     .locator('.wc-block-components-totals-item__value');
+}
+
+export const promotionEnabled = process.env.E2E_GIFT_PROMOTION !== '0';
+
+// Cart block rows and Checkout block summary items, without the loading placeholders.
+function lineItems(page: Page) {
+  return page
+    .locator('.wc-block-cart-items__row, .wc-block-components-order-summary-item')
+    .filter({ has: page.locator('.wc-block-components-product-name') });
+}
+
+const giftDetail = '.wc-block-components-product-details__gift';
+
+export function paidLine(page: Page, name: string) {
+  return lineItems(page)
+    .filter({ hasNot: page.locator(giftDetail) })
+    .filter({ has: page.locator('.wc-block-components-product-name').getByText(name, { exact: true }) });
+}
+
+export function lineTotal(line: Locator) {
+  return line.locator('.wc-block-cart-item__total-price-and-sale-badge-wrapper .wc-block-components-product-price__value');
+}
+
+export async function expectGift(page: Page, expected: boolean): Promise<void> {
+  await expect(lineItems(page).first()).toBeVisible();
+  const gifts = lineItems(page).filter({ has: page.locator(giftDetail) });
+  if (!expected) {
+    await expect(gifts).toHaveCount(0);
+    return;
+  }
+
+  await expect(gifts).toHaveCount(1);
+  await expect(gifts.locator('.wc-block-components-product-name')).toHaveText('Ethiopia Sidamo');
+  await expect(lineTotal(gifts)).toHaveText(price(0));
+  const quantity = gifts.locator('.wc-block-components-quantity-selector__input, .wc-block-components-order-summary-item__quantity > [aria-hidden]');
+  await expect.poll(() => quantity.evaluate((e) => (e instanceof HTMLInputElement ? e.value : e.textContent))).toBe('1');
+}
+
+// The Cart block shows no Subtotal row, so this reads the merchandise subtotal that free shipping uses.
+export async function expectSubtotal(page: Page, amount: number): Promise<void> {
+  await expect
+    .poll(async () => {
+      const response = await page.request.get('/wp-json/wc/store/v1/cart');
+      const { totals } = await response.json();
+      return Number(totals.total_items) / 10 ** totals.currency_minor_unit;
+    })
+    .toBe(amount);
+}
+
+export async function setCartQuantity(page: Page, name: string, quantity: number): Promise<void> {
+  const input = paidLine(page, name).locator('.wc-block-components-quantity-selector__input');
+  const updated = page.waitForResponse((r) => r.url().includes('/cart/update-item') && r.ok());
+  await input.fill(String(quantity));
+  await input.blur();
+  await updated;
+}
+
+export async function addItems(page: Page, items: CartItem[]): Promise<void> {
+  await page.goto('/cart/');
+  await expect(page.getByRole('heading', { name: /cart is (currently )?empty/i })).toBeVisible();
+
+  for (const item of items) {
+    await page.goto(`/product/${item.slug}/`);
+    const form = page.locator('form.cart');
+    if (item.weight) await form.getByLabel('Weight').selectOption(item.weight);
+    await form.getByLabel('Product quantity').fill(String(item.quantity));
+    await form.getByRole('button', { name: 'Add to cart' }).click();
+    await expect(page.getByText(/added to your cart/)).toBeVisible();
+  }
 }
 
 const orderOrigins = new Set(
@@ -119,17 +192,7 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   checkoutWith: async ({ page }, use) => {
     await use(async (cart) => {
-      await page.goto('/cart/');
-      await expect(page.getByRole('heading', { name: /cart is (currently )?empty/i })).toBeVisible();
-
-      for (const item of cart.items) {
-        await page.goto(`/product/${item.slug}/`);
-        const form = page.locator('form.cart');
-        if (item.weight) await form.getByLabel('Weight').selectOption(item.weight);
-        await form.getByLabel('Product quantity').fill(String(item.quantity));
-        await form.getByRole('button', { name: 'Add to cart' }).click();
-        await expect(page.getByText(/added to your cart/)).toBeVisible();
-      }
+      await addItems(page, cart.items);
 
       await page.goto('/checkout/');
       await page.getByLabel('Email address').fill(shopper.email);

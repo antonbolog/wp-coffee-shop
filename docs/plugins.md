@@ -1,6 +1,6 @@
 # Plugins
 
-The store runs four custom plugins from this repository.
+The store runs five custom plugins from this repository.
 `compose.yaml` mounts each plugin directory read-only into `wp-content/plugins/` in the `wordpress` and `cli` services, so the storefront and WP-CLI use the files from Git.
 Run `make up` to start the store with the mounts.
 Edits to a plugin file take effect on the next page load, without reinstalling the plugin.
@@ -64,6 +64,42 @@ The order screen shows the export status and the warehouse order ID.
 Activate **Warehouse Export**.
 The plugin needs no settings.
 Orders that were already in Processing before activation are not exported.
+
+## Gift promotion plugin
+
+The plugin source lives in `plugins/gift-promotion`.
+It adds one free Ethiopia Sidamo 250 g to the cart when the cart holds three or more paid 250 g packs, and removes it when the count drops below three.
+The rules are constants at the top of `gift-promotion.php`, so changing them needs a code change:
+
+| Constant | Value |
+| --- | --- |
+| `GIFT_PROMOTION_QUALIFYING_SKUS` | `house-espresso-250`, `colombia-huila-250`, `ethiopia-sidamo-250` |
+| `GIFT_PROMOTION_GIFT_SKU` | `ethiopia-sidamo-250` |
+| `GIFT_PROMOTION_THRESHOLD` | `3` |
+
+The plugin finds the products by these SKUs, so they must match [Catalog](catalog.md).
+Paid units of every qualifying SKU count toward the threshold, including a paid Ethiopia Sidamo.
+The House Espresso Blend 1 kg variation (`house-espresso-1000`) and the gift itself do not count.
+
+Activate **Gift Promotion**.
+The plugin needs no settings.
+
+The gift is a separate cart line at 0 ₴ with the detail **Gift: Free with 3 or more 250 g packs**, and its quantity cannot be changed.
+A paid Ethiopia Sidamo stays on its own line at its regular price.
+A cart holds at most one gift, however many packs it has.
+If a shopper removes the gift while the cart still qualifies, it comes back right away.
+The gift adds nothing to the subtotal, so it does not change the free shipping threshold from [Shipping and payment setup](shipping-setup.md).
+The order keeps the gift as an Ethiopia Sidamo line at 0 ₴ with the same detail, and the [warehouse export](#warehouse-export-plugin) sends it as one unit of `ethiopia-sidamo-250`.
+
+Every time the cart loads or its totals change, the plugin checks that the gift still has a unit of stock.
+With stock management on for Ethiopia Sidamo, the gift needs one unit beyond the paid Ethiopia Sidamo in the cart and the stock that other shoppers' open checkouts have reserved.
+The shopper's own checkout reservation does not count against them.
+If no unit is left, also after the gift was already in the cart, the cart shows no gift and no error, and the paid items still check out.
+A paid Ethiopia Sidamo always takes priority: adding one from the product page or through the Store API, such as an **Add to cart** button in a product block, removes the gift first, so the paid unit is not refused because of it.
+
+If you deactivate **Gift Promotion**, a gift already saved in a shopper's cart is removed on the next page load with WooCommerce's notice that the product **has been removed from your cart because it has since been modified**.
+The shopper's paid items, including a paid Ethiopia Sidamo, stay in the cart at their regular prices.
+Reactivating the plugin adds the gift again to carts that qualify.
 
 ## Featured Coffee plugin
 
