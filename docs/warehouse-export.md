@@ -117,6 +117,7 @@ Run these checks after the guest orders in [Checkout validation](checkout-valida
 
 1. Open each guest order and check that **Warehouse export** is **Exported** with a **Warehouse order ID**.
 2. Check that `/receipts` has one receipt per order, with the expected SKUs, quantities, and `fulfilment`.
+   An order with the [gift promotion](plugins.md#gift-promotion-plugin) also lists `ethiopia-sidamo-250` with quantity 1 for the free bag.
 3. Create an order in **WooCommerce > Orders > Add order** with status **Pending payment**, and check that it shows **Not queued**.
 4. Run `docker compose stop warehouse`, place a guest order, and check that checkout completes and the order shows **Retrying after attempt 1 of 5**.
    Run `docker compose start warehouse` and check that the order shows **Exported** within about two minutes.
