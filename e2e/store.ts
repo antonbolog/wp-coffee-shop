@@ -71,6 +71,7 @@ export function summaryValue(page: Page, label: string) {
 }
 
 export const promotionEnabled = process.env.E2E_GIFT_PROMOTION !== '0';
+export const brewingGuideEnabled = process.env.E2E_BREWING_GUIDE !== '0';
 
 // Cart block rows and Checkout block summary items, without the loading placeholders.
 function lineItems(page: Page) {

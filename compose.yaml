@@ -14,6 +14,7 @@ x-wordpress-volumes: &wordpress-volumes
   - ./themes/coffee-shop:/var/www/html/wp-content/themes/coffee-shop:ro
   - ./plugins/featured-coffee:/var/www/html/wp-content/plugins/featured-coffee:ro
   - ./plugins/gift-promotion:/var/www/html/wp-content/plugins/gift-promotion:ro
+  - ./plugins/brewing-guide:/var/www/html/wp-content/plugins/brewing-guide:ro
 
 services:
   db:
@@ -88,6 +89,13 @@ services:
       <<: *wordpress-db
       HOME: /tmp
     volumes: *wordpress-volumes
+
+  php-cs-fixer:
+    image: ghcr.io/php-cs-fixer/php-cs-fixer:3.95.32-php8.4
+    profiles: ["tools"]
+    working_dir: /code
+    volumes:
+      - .:/code
 
 volumes:
   database:

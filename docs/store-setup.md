@@ -13,8 +13,8 @@ From the repository root, run:
 make setup
 ```
 
-This starts WordPress, MariaDB, the warehouse mock, and the export scheduler, installs WordPress, and installs and activates WooCommerce 11.3.1 with WP-CLI.
-Running it again on an installed store changes nothing.
+This starts WordPress, MariaDB, the warehouse mock, and the export scheduler, installs WordPress, and installs and activates WooCommerce 11.3.1 and Advanced Custom Fields 6.8.12 with WP-CLI.
+Running it again on an installed store keeps the installed versions and only installs or activates a missing pinned plugin.
 To move an installed store to new pinned versions, follow [Upgrade an existing store](upgrade.md).
 
 Open the [WordPress admin](http://localhost:8097/wp-admin/) and sign in with the [local admin credentials](../README.md#local-store).
@@ -48,8 +48,8 @@ Create the three products in [Catalog](catalog.md).
 
 ## Plugins
 
-Activate and configure the five plugins in [Plugins](plugins.md).
-Set the dispatch estimates after the products exist.
+Activate and configure the six plugins in [Plugins](plugins.md).
+Set the dispatch estimates and the [Brewing Guide](brewing-guide.md) after the products exist.
 
 ## Theme
 

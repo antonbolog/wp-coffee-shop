@@ -8,22 +8,22 @@
  * @package coffee-shop
  */
 
-$coffee_shop_shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+$coffee_shop_shop = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"coffee-hero","layout":{"type":"default"}} -->
 <section class="wp-block-group alignfull coffee-hero">
 	<!-- wp:group {"className":"coffee-hero__text","layout":{"type":"default"}} -->
 	<div class="wp-block-group coffee-hero__text">
 		<!-- wp:paragraph {"className":"coffee-eyebrow"} -->
-		<p class="coffee-eyebrow"><?php esc_html_e( 'Specialty coffee · Kyiv', 'coffee-shop' ); ?></p>
+		<p class="coffee-eyebrow"><?php esc_html_e('Specialty coffee · Kyiv', 'coffee-shop'); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:heading {"level":1,"fontSize":"xx-large"} -->
-		<h1 class="wp-block-heading has-xx-large-font-size"><?php esc_html_e( 'Specialty coffee for everyday brewing.', 'coffee-shop' ); ?></h1>
+		<h1 class="wp-block-heading has-xx-large-font-size"><?php esc_html_e('Specialty coffee for everyday brewing.', 'coffee-shop'); ?></h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"className":"coffee-lede"} -->
-		<p class="coffee-lede"><?php esc_html_e( 'Three coffees: two single origins and a house espresso blend.', 'coffee-shop' ); ?></p>
+		<p class="coffee-lede"><?php esc_html_e('Three coffees: two single origins and a house espresso blend.', 'coffee-shop'); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:group {"className":"coffee-hero__actions","layout":{"type":"flex","flexWrap":"wrap"}} -->
@@ -31,13 +31,13 @@ $coffee_shop_shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_per
 			<!-- wp:buttons -->
 			<div class="wp-block-buttons">
 				<!-- wp:button -->
-				<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $coffee_shop_shop ); ?>"><?php esc_html_e( 'Shop the coffees →', 'coffee-shop' ); ?></a></div>
+				<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url($coffee_shop_shop); ?>"><?php esc_html_e('Shop the coffees →', 'coffee-shop'); ?></a></div>
 				<!-- /wp:button -->
 			</div>
 			<!-- /wp:buttons -->
 
 			<!-- wp:paragraph {"className":"coffee-hero__more"} -->
-			<p class="coffee-hero__more"><a href="#the-coffees"><?php esc_html_e( 'See the three below', 'coffee-shop' ); ?></a></p>
+			<p class="coffee-hero__more"><a href="#the-coffees"><?php esc_html_e('See the three below', 'coffee-shop'); ?></a></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:group -->

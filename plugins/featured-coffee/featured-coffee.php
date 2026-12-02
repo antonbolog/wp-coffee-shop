@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: Featured Coffee
  * Description: Adds a Featured Coffee block that shows selected coffees with current WooCommerce prices and availability.
@@ -10,18 +11,18 @@
  * Text Domain: featured-coffee
  */
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
 add_action(
-	'before_woocommerce_init',
-	static function (): void {
-		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__ );
-	}
+    'before_woocommerce_init',
+    static function (): void {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__);
+    },
 );
 
 add_action(
-	'init',
-	static function (): void {
-		register_block_type( __DIR__ );
-	}
+    'init',
+    static function (): void {
+        register_block_type(__DIR__);
+    },
 );

@@ -1,6 +1,6 @@
 # Plugins
 
-The store runs five custom plugins from this repository.
+The store runs six custom plugins from this repository.
 `compose.yaml` mounts each plugin directory read-only into `wp-content/plugins/` in the `wordpress` and `cli` services, so the storefront and WP-CLI use the files from Git.
 Run `make up` to start the store with the mounts.
 Edits to a plugin file take effect on the next page load, without reinstalling the plugin.
@@ -33,6 +33,14 @@ After activating **Dispatch Estimate**, set the estimates:
 House Espresso Blend stores one estimate on the parent product, so both weights show it.
 Clearing the field removes the estimate, and the product page then shows no message.
 HTML tags in the field are stripped on save.
+
+## Brewing Guide plugin
+
+The plugin source lives in `plugins/brewing-guide`.
+It shows a product's Brewing Guide, the brewing method, coffee dose, water volume, and brew time, in a **Brewing Guide** section of the product page.
+The fields come from an Advanced Custom Fields field group that you create in the admin.
+
+[Brewing Guide](brewing-guide.md) has the field group settings, the activation, the guide values for each product, the display rules, and the manual checks.
 
 ## Preferred delivery time plugin
 
