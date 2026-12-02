@@ -1,14 +1,20 @@
-# Upgrade an existing store
+# Upgrade an existing local store
 
 This guide moves an installed store to the WordPress, PHP, and WooCommerce versions pinned in `compose.yaml` and `Makefile`.
-Use it for every update once those pins have changed.
-A fresh clone needs only `make setup` from [Store setup](store-setup.md).
+Use it once those pins have changed and you have a local store to preserve.
+If you are setting up a store for the first time, follow [Store setup](store-setup.md).
+
+First back up the local WordPress files and database, then restore them into a separate Docker Compose project and rehearse the upgrade there.
+Once the copy passes the checks, upgrade the main store in place and check it again.
+The database import creates the rehearsal copy and is also used for rollback.
+The main store keeps its existing database volume, where WordPress and WooCommerce apply their database migrations.
 
 ## Why make setup is not enough
 
 The WordPress image copies WordPress core into `./wordpress` only when the directory is empty.
 With new image tags, `make up` recreates the containers on the new PHP runtime, but WordPress core and WooCommerce in `./wordpress` keep their installed versions.
 `make setup` leaves both alone, because WordPress is already installed and WooCommerce is already present.
+It also leaves an installed Advanced Custom Fields version unchanged, as described in [Brewing Guide](brewing-guide.md#install-advanced-custom-fields).
 Update them with the WP-CLI commands below rather than **Dashboard > Updates**, which installs the latest release instead of the pinned one.
 
 ## Check for updates
@@ -30,8 +36,10 @@ The official sources are:
 
 Run every block from the repository root, in one terminal, in the order of this guide.
 Each block uses variables set by an earlier block.
-A block stops at the first failed command, and a block that needs a missing variable stops with an error that names the section to run first.
-If you open a new terminal, set `BACKUP`, `COPY_PROJECT`, `COPY_DIR`, `COMPOSE_PROJECT_NAME`, and `WORDPRESS_DIR` again, and run [Read the target versions](#read-the-target-versions) again.
+Stop if a command fails or the expected result is missing.
+Install the test runner and Chromium once using [Playwright setup](playwright-tests.md#install).
+After reading the target versions, [back up the store](#back-up-the-store), [rehearse on a copy](#rehearse-on-a-copy), then follow the rehearsal section's instructions for switching to the main store.
+If you switch terminals, see [Resume in a new terminal](#resume-in-a-new-terminal).
 
 ## Read the target versions
 
@@ -66,21 +74,31 @@ On an error it clears all four variables, so the later blocks stop instead of us
 ## Back up the store
 
 Back up the main store, which still runs its current containers.
-The block dumps the database, stops the store, and archives the WordPress files:
+Select the main store and check that its database service is running before taking the dump.
 
 ```sh
 export COMPOSE_PROJECT_NAME=wp-coffee-shop WORDPRESS_DIR=./wordpress
+docker compose ps db
+```
+
+If the existing database container is stopped and you still need a backup, run `docker compose start db` and wait until it is healthy.
+The next block dumps the database, stops the store, and archives the WordPress files:
+
+```sh
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP=backups/$STAMP
 mkdir -p backups && mkdir "$BACKUP" &&
   docker compose exec -T db sh -c 'mariadb-dump --single-transaction -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' > "$BACKUP/coffee-db.sql" &&
-  tail -n 1 "$BACKUP/coffee-db.sql" &&
+  tail -n 1 "$BACKUP/coffee-db.sql" | grep '^-- Dump completed' &&
   make stop &&
   tar -czf "$BACKUP/wordpress-files.tar.gz" -C "$WORDPRESS_DIR" . &&
   echo "Backup: $BACKUP"
 ```
 
-The last line of the dump starts with `-- Dump completed`.
+Continue once you see both `-- Dump completed` and `Backup: backups/…`.
+Record the path printed by `Backup:`.
+If a repeated attempt says `service "db" is not running`, a successful earlier run may already have stopped the store.
+Use the earlier completed backup and set `STAMP` and `BACKUP` to that backup as shown in [Resume in a new terminal](#resume-in-a-new-terminal).
 The backup covers the database and the WordPress files, not the warehouse mock receipts.
 Git ignores `backups/`, which holds customer orders, so keep it local.
 The main store stays stopped until you upgrade it or [roll it back](#roll-back).
@@ -109,7 +127,9 @@ fi
 Restore the backup into the copy, with the copy's warehouse receipts copied from the main store:
 
 ```sh
-export COMPOSE_PROJECT_NAME="${COPY_PROJECT:?Run the copy check first}" WORDPRESS_DIR="${COPY_DIR:?Run the copy check first}" &&
+test -s "${BACKUP:?Set BACKUP to the completed backup directory}/coffee-db.sql" &&
+  test -s "$BACKUP/wordpress-files.tar.gz" &&
+  export COMPOSE_PROJECT_NAME="${COPY_PROJECT:?Run the copy check first}" WORDPRESS_DIR="${COPY_DIR:?Run the copy check first}" &&
   mkdir "$WORDPRESS_DIR" &&
   tar -xzf "$BACKUP/wordpress-files.tar.gz" -C "$WORDPRESS_DIR" &&
   docker compose create &&
@@ -119,8 +139,9 @@ export COMPOSE_PROJECT_NAME="${COPY_PROJECT:?Run the copy check first}" WORDPRES
   echo "Restored $BACKUP into $COMPOSE_PROJECT_NAME"
 ```
 
+Look for `Restored backups/… into wp-coffee-shop-upgrade-…` before continuing.
 Run [Upgrade the store](#upgrade-the-store) for the copy.
-When the copy passes, stop it and select the main store:
+When the copy passes the version and checkout checks, stop it and select the main store:
 
 ```sh
 docker compose -p "${COPY_PROJECT:?}" stop &&
@@ -128,7 +149,8 @@ docker compose -p "${COPY_PROJECT:?}" stop &&
 ```
 
 Then run [Upgrade the store](#upgrade-the-store) again for the main store.
-If the copy fails, [roll back](#roll-back) the copy or leave it stopped, and restart the main store unchanged with `docker compose -p wp-coffee-shop start`.
+If the copy fails, resolve the failure on the copy before upgrading the main store.
+To defer the upgrade and resume using the main store, stop the copy, select the main store using the block above, and run `docker compose -p wp-coffee-shop start`.
 
 ## Upgrade the store
 
@@ -163,17 +185,44 @@ If the copy fails, [roll back](#roll-back) the copy or leave it stopped, and res
    | `docker compose run --rm cli wp core version` | `$WP_VERSION` |
    | `docker compose run --rm cli wp plugin get woocommerce --field=version` | `$WC_VERSION` |
    | `docker compose run --rm cli wp option get woocommerce_db_version` | `$WC_VERSION` |
-   | `docker compose run --rm cli wp plugin list --status=active --field=name` | `woocommerce` and the three plugins in [Plugins](plugins.md) |
+   | `docker compose run --rm cli wp plugin list --status=active --field=name` | `woocommerce`, `advanced-custom-fields`, and the configured plugins from [Plugins](plugins.md), including `gift-promotion` for the checkout smoke test |
    | `docker compose exec wordpress php -r 'echo PHP_VERSION, PHP_EOL;'` | `$PHP_VERSION` followed by a patch number |
 
-5. Run the checkout smoke test with order placement disabled:
+5. If `gift-promotion` is missing from the active list, open [Plugins > Installed Plugins](http://localhost:8097/wp-admin/plugins.php) and select **Activate** next to **Gift Promotion**.
+   Check that the plugin now offers **Deactivate**.
+   Plugin activation lives in the selected store's database, so activating it on the rehearsal copy leaves the main store's activation status unchanged.
+
+6. Run the checkout smoke test with order placement and the Brewing Guide checks disabled:
 
    ```sh
-   E2E_PLACE_ORDER=0 npm run test:e2e
+   E2E_PLACE_ORDER=0 E2E_BREWING_GUIDE=0 npm run test:e2e
    ```
 
-   The three cart tests pass and the order test is skipped, so no order is placed.
-   [Playwright checkout tests](playwright-tests.md) has the install steps and the full order test.
+   Expect six passing tests (three cart tests and three promotion tests) and four skipped tests (the order test and the three Brewing Guide tests).
+   The Brewing Guide tests need the guide values from [Brewing Guide](brewing-guide.md), so they run in the full suite in [Playwright checkout tests](playwright-tests.md) instead.
+   If the gift is missing, check activation, product SKUs, and stock before retrying.
+   See [Playwright troubleshooting](playwright-tests.md#troubleshooting).
+
+## Resume in a new terminal
+
+From the repository root, run [Read the target versions](#read-the-target-versions) again.
+Replace the example timestamp below with the one from the successful `Backup:` line.
+
+```sh
+STAMP=20261202-111909
+BACKUP="backups/$STAMP"
+COPY_PROJECT="wp-coffee-shop-upgrade-$STAMP"
+COPY_DIR="./wordpress-upgrade-$STAMP"
+```
+
+To continue on a copy you have already restored, select it again:
+
+```sh
+export COMPOSE_PROJECT_NAME="${COPY_PROJECT:?}" WORDPRESS_DIR="${COPY_DIR:?}"
+```
+
+If the copy has passed and is still running, use the [switch-to-main block](#rehearse-on-a-copy) to stop it and select the main store.
+If you already switched to the main store, run `export COMPOSE_PROJECT_NAME=wp-coffee-shop WORDPRESS_DIR=./wordpress` and resume at the next unfinished check.
 
 ## Roll back
 

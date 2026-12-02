@@ -14,7 +14,7 @@ Local WooCommerce practice store for client-style change requests.
 
 ## Rules
 
-- Configure WooCommerce settings, products, shipping, and payments through the admin, and document the steps in the guides in `docs/`. WP-CLI only installs WordPress and the pinned WooCommerce version.
+- Configure WooCommerce settings, products, shipping, and payments through the admin, and document the steps in the guides in `docs/`. WP-CLI only installs WordPress and the pinned WooCommerce and Advanced Custom Fields versions.
 - Keep image and plugin versions pinned in `compose.yaml` and `Makefile`.
 - Make targets must preserve store data. Never remove the Docker volumes or the `./wordpress` directory of the main store without the owner's confirmation.
 - Port 8080 is taken on the owner's machine. The store uses `127.0.0.1:8097`.

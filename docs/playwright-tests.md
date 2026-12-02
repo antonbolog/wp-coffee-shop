@@ -1,6 +1,6 @@
 # Playwright checkout tests
 
-The Playwright suite in `e2e/` automates the guest checks and the gift promotion checks in [Checkout validation](checkout-validation.md) and the admin check of the 1 000 ₴ order.
+The Playwright suite in `e2e/` automates the guest checks and the gift promotion checks in [Checkout validation](checkout-validation.md), the admin check of the 1 000 ₴ order, and the Brewing Guide on the product pages.
 It runs against an already configured store and does not change its settings, products, or plugins.
 
 ## Prerequisites
@@ -11,6 +11,7 @@ It runs against an already configured store and does not change its settings, pr
 - **Post name** permalinks, the Cart and Checkout blocks, **Cash on delivery** as the only payment method, and the **Coffee Shop Kyiv** pickup location.
 - The [Preferred Delivery Time plugin](plugins.md#preferred-delivery-time-plugin) active, because the order test checks that the time is left blank.
 - The [Gift Promotion plugin](plugins.md#gift-promotion-plugin) active. For a store without it, set `E2E_GIFT_PROMOTION=0`, as in [Smoke run against another store](#smoke-run-against-another-store).
+- The [Brewing Guide](brewing-guide.md) field group, the active **Brewing Guide** plugin, and the guide values from [Enter the guides](brewing-guide.md#enter-the-guides), and the dispatch estimate `Ships in 1–2 business days` on Colombia Huila. For a store without the guide, set `E2E_BREWING_GUIDE=0`.
 - HPOS order storage, which is the WooCommerce default, because the admin check opens the order at `admin.php?page=wc-orders`.
 
 ## Install
@@ -28,7 +29,7 @@ npx playwright install chromium
 npm run test:e2e -- --list
 ```
 
-This prints the seven tests without running them or opening a browser.
+This prints the ten tests without running them or opening a browser.
 
 ## Run the full local order test
 
@@ -40,12 +41,14 @@ read -rs WP_ADMIN_PASSWORD && export WP_ADMIN_PASSWORD
 E2E_PLACE_ORDER=1 WP_ADMIN_USER=coffee-admin npm run test:e2e
 ```
 
-The suite runs seven tests:
+The suite runs ten tests:
 
 - Carts A, B, and C each use a new guest browser context and check the subtotal, the single delivery rate, Cash on delivery, the total with delivery, the free **Coffee Shop Kyiv** pickup, and the total with pickup.
   Each test also opens the Cart block and returns to the Checkout block, checking the gift line, the merchandise subtotal, the shipping option, and the estimated total on the way.
 - Three promotion tests check that the gift follows the Colombia Huila quantity from 2 to 3, 5, and back to 2 across reloads and Cart and Checkout navigation, that a paid Ethiopia Sidamo stays a separate paid line, and that the 1 kg House Espresso Blend does not count.
   The Cart block shows no Subtotal row, so the cart and promotion tests read the merchandise subtotal from the Store API cart in the same browser context.
+- Three Brewing Guide tests check that Colombia Huila shows its pour-over guide and keeps its dispatch estimate below the price, that House Espresso Blend shows one espresso guide for both weights, and that Ethiopia Sidamo shows no guide.
+  They only read the product pages.
 - The order test builds cart B in a new guest context, places the order with Free shipping and Cash on delivery, and prints `Placed order <number> (ID <id>)`.
   It then signs in to the admin in a separate browser context and checks that the same order shows Guest, Cash on delivery, the Ethiopia Sidamo gift line at 0 ₴, one Free shipping line at 0 ₴, and a 1 000 ₴ total.
 
@@ -67,10 +70,11 @@ The suite signs in through an HTTP request rather than by typing into the login 
 ## Smoke run against another store
 
 Set `STORE_URL` and disable order placement explicitly.
-If the store does not run the [Gift Promotion plugin](plugins.md#gift-promotion-plugin), also set `E2E_GIFT_PROMOTION=0` to skip the promotion tests and the gift checks:
+If the store does not run the [Gift Promotion plugin](plugins.md#gift-promotion-plugin), also set `E2E_GIFT_PROMOTION=0` to skip the promotion tests and the gift checks.
+If it has no [Brewing Guide](brewing-guide.md), also set `E2E_BREWING_GUIDE=0` to skip the Brewing Guide tests:
 
 ```sh
-E2E_PLACE_ORDER=0 E2E_GIFT_PROMOTION=0 STORE_URL=https://store.example npm run test:e2e
+E2E_PLACE_ORDER=0 E2E_GIFT_PROMOTION=0 E2E_BREWING_GUIDE=0 STORE_URL=https://store.example npm run test:e2e
 ```
 
 The cart tests run, adding items to guest carts and filling in the demo address, and the order test is skipped, so the run stops before **Place Order**.
@@ -89,6 +93,7 @@ To watch a failing test, add `--headed --workers=1`, or step through it with `--
 | Timeout on the `cart is (currently )?empty` heading | The Cart page does not use the Cart block, or the store is not set up. Follow [Store setup](store-setup.md). |
 | Timeout on `Weight`, `Product quantity`, or `added to your cart` | A product page is missing or differs from [Catalog](catalog.md), or permalinks are not **Post name**. |
 | Gift line missing, or `toHaveCount` fails on the gift | The Gift Promotion plugin is inactive, or the SKUs differ from [Catalog](catalog.md). Activate it, or set `E2E_GIFT_PROMOTION=0` for a store without the promotion. |
+| `.brewing-guide` count is 0, or a guide row differs | The Brewing Guide plugin is inactive, a field name differs from [Create the field group](brewing-guide.md#create-the-field-group), or a guide value differs from [Enter the guides](brewing-guide.md#enter-the-guides). Set `E2E_BREWING_GUIDE=0` for a store without the guide. |
 | Wrong subtotal, total, or shipping rate | The prices, the currency format, or the shipping rules differ from [Catalog](catalog.md), [General settings](store-setup.md#general-settings), or [Shipping and payment setup](shipping-setup.md). |
 | `Set WP_ADMIN_USER and WP_ADMIN_PASSWORD to verify orders in the admin.` | The order test is enabled but a credential variable is empty. Export both before the run. |
 | `Refusing to place orders or sign in at <origin>.` | `STORE_URL`, or a redirect, leads to an origin outside the allowlist. Use the local store, or add an isolated test store to `E2E_ORDER_ORIGINS`. |
